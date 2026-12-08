@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gap-reconstruction"
+version = "0.1.0"
+description = "Gap reconstruction in X-ray powder diffraction using a modified Papoulis-Gerchberg method"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Kárel García Medina" }]
+keywords = [
+    "x-ray diffraction",
+    "powder diffraction",
+    "signal reconstruction",
+    "papoulis-gerchberg",
+    "autoregressive",
+    "whittaker-eilers",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.23,<3",
+    "scipy>=1.9,<2",
+    "statsmodels>=0.13,<1",
+    "tqdm>=4.64,<5",
+]
+
+[project.optional-dependencies]
+notebook = [
+    "pandas>=1.5,<3",
+    "matplotlib>=3.6,<4",
+    "ipywidgets>=8,<9",
+    "jupyter>=1.0",
+]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.5",
+    "mypy>=1.5",
+    "pip-audit>=2.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/karel950505/Gap-reconstruction-in-X-ray-powder-diffraction"
+Repository = "https://github.com/karel950505/Gap-reconstruction-in-X-ray-powder-diffraction"
+Issues = "https://github.com/karel950505/Gap-reconstruction-in-X-ray-powder-diffraction/issues"
+
+[tool.setuptools.packages.find]
+include = ["gap*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_unused_ignores = true
+warn_redundant_casts = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["statsmodels.*", "tqdm.*", "scipy.*", "matplotlib.*", "pandas.*", "ipywidgets.*"]
+ignore_missing_imports = true

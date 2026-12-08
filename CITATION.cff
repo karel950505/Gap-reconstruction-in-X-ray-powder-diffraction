@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Gap reconstruction in X-ray powder diffraction"
+abstract: >-
+  Full implementation of a modified Papoulis-Gerchberg method for gap
+  reconstruction in powder diffraction data, combining autoregressive
+  initialization, bandwidth-constrained Papoulis-Gerchberg iteration, and
+  Whittaker-Eilers smoothing.
+type: software
+authors:
+  - family-names: "García Medina"
+    given-names: "Kárel"
+version: "0.1.0"
+date-released: "2026-12-08"
+license: MIT
+repository-code: "https://github.com/karel950505/Gap-reconstruction-in-X-ray-powder-diffraction"
+keywords:
+  - x-ray diffraction
+  - powder diffraction
+  - gap reconstruction
+  - Papoulis-Gerchberg
+  - autoregressive model
+  - Whittaker-Eilers smoothing

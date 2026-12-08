@@ -1,5 +1,6 @@
 import numpy as np
 from tqdm import tqdm
+
 from .reconstruction import papoulis_gerchberg_dstm
 from .smoothing import whittaker_eilers_filter
 
@@ -14,7 +15,9 @@ def calculate_cve(
     type: str = "hard",
     pg_error: float = 1e-5,
     pg_steps: int = 5000,
-    back = None,
+    back=None,
+    rng: np.random.Generator | None = None,
+    seed: int | None = None,
 ):
     """
     Calculates the average Coefficient of Variation Error (CVE) for different cutoff frequencies.
@@ -36,6 +39,18 @@ def calculate_cve(
         Number of random sampling iterations per frequency, by default 2.
     type : str, optional
         Filter type ('hard' or 'soft'), by default 'hard'.
+    pg_error : float, optional
+        Target error threshold for the Papoulis-Gerchberg loop, by default 1e-5.
+    pg_steps : int, optional
+        Maximum number of Papoulis-Gerchberg iterations, by default 5000.
+    back : np.ndarray, optional
+        Optional lower bound (e.g. background) used to clip the reconstruction.
+    rng : np.random.Generator, optional
+        Random number generator used for sampling. Takes precedence over
+        ``seed`` when both are provided.
+    seed : int, optional
+        Seed used to build a deterministic generator when ``rng`` is None.
+        Pass a seed (or ``rng``) to make results reproducible.
 
     Returns
     -------
@@ -45,15 +60,29 @@ def calculate_cve(
     """
     signal_length = len(ar_signal)
 
+    if rng is None:
+        rng = np.random.default_rng(seed)
+
     best_cve = float("inf")
     best_reconstruction = None
     best_cutf = None
     all_best_reconstructions = None
 
-    all_reconstructions = []
-    all_reconstructions_fourier = []
+    all_reconstructions: list[np.ndarray] = []
+    all_reconstructions_fourier: list[np.ndarray] = []
 
-    cve_results = []
+    cve_results: list[float] = []
+    if len(cutoff_frequencies) == 0:
+        return (
+            best_cve,
+            best_cutf,
+            best_reconstruction,
+            cve_results,
+            all_best_reconstructions,
+            all_reconstructions,
+            all_reconstructions_fourier,
+        )
+
     for cutoff in tqdm(cutoff_frequencies, desc="Calculating average CVE"):
         cve_iterations = []
         reconstructions = []
@@ -62,7 +91,7 @@ def calculate_cve(
         for _ in range(num_iterations):
             # Randomly sample the known data
             sample_mask = (
-                np.random.choice(
+                rng.choice(
                     [0, 1],
                     size=signal_length,
                     p=[1 - sampling_percentage, sampling_percentage],
@@ -75,16 +104,14 @@ def calculate_cve(
             sampled_signal[sample_mask == 0] = 0
 
             # Papoulis reconstruction
-            reconstructed_signal, reconstructed_signal_fourier = (
-                papoulis_gerchberg_dstm(
-                    sampled_signal,
-                    sample_mask,
-                    cutoff,
-                    error=pg_error,
-                    steps=pg_steps,
-                    type=type,
-                    back=back,
-                )
+            reconstructed_signal, reconstructed_signal_fourier = papoulis_gerchberg_dstm(
+                sampled_signal,
+                sample_mask,
+                cutoff,
+                error=pg_error,
+                steps=pg_steps,
+                type=type,
+                back=back,
             )
 
             # Smooth the reconstructed signal
@@ -97,8 +124,7 @@ def calculate_cve(
             # Avoid division by zero if validation_mask is empty
             if np.any(validation_mask):
                 mse = np.mean(
-                    (ar_signal[validation_mask] - reconstructed_signal[validation_mask])
-                    ** 2
+                    (ar_signal[validation_mask] - reconstructed_signal[validation_mask]) ** 2
                 )
                 cve_iterations.append(np.sqrt(mse))
             else:

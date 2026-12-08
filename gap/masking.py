@@ -1,9 +1,10 @@
 import numpy as np
 
+
 def gap_mask(x1: float, x2: float, data: np.ndarray) -> np.ndarray:
     """
     Creates a mask with gaps defined by the x values.
-    
+
     Parameters
     ----------
     x1 : float
@@ -12,7 +13,7 @@ def gap_mask(x1: float, x2: float, data: np.ndarray) -> np.ndarray:
         End of the gap (inclusive).
     data : np.ndarray
         Input 2D array (x, y).
-        
+
     Returns
     -------
     np.ndarray

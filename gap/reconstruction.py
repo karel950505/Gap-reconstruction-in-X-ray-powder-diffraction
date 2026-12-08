@@ -1,13 +1,17 @@
 import numpy as np
 import scipy.fftpack as fft
 from statsmodels.tsa.ar_model import AutoReg
-from typing import Tuple, List, Optional
+
 from .smoothing import cross_fading
 
 
 def papoulis_gerchberg_step(
-    data: np.ndarray, datao: np.ndarray, mask: np.ndarray, freq_mask: np.ndarray, back: Optional[np.ndarray] = None
-) -> Tuple[np.ndarray, float, np.ndarray]:
+    data: np.ndarray,
+    datao: np.ndarray,
+    mask: np.ndarray,
+    freq_mask: np.ndarray,
+    back: np.ndarray | None = None,
+) -> tuple[np.ndarray, float, np.ndarray]:
     """
     Performs a single step of the Papoulis-Gerchberg algorithm.
     Optimized version taking freq_mask instead of a dense matrix.
@@ -36,8 +40,8 @@ def papoulis_gerchberg_dstm(
     steps: int,
     type: str = "hard",
     dct=None,
-    back: Optional[np.ndarray] = None,
-) -> Tuple[np.ndarray, List[np.ndarray]]:
+    back: np.ndarray | None = None,
+) -> tuple[np.ndarray, list[np.ndarray]]:
     """
     Applies Papoulis-Gerchberg algorithm for signal reconstruction.
     Optimized to use O(N log N) FFT operations instead of O(N^2) explicit matrix multiplications.
@@ -82,7 +86,7 @@ def papoulis_gerchberg_dstm(
     ndata_history = []
     current_data = datao.copy()
 
-    for step in range(steps):
+    for _ in range(steps):
         current_data, mse, last_ndata = papoulis_gerchberg_step(
             current_data, datao, mask, freq_mask, back=back
         )
@@ -131,7 +135,7 @@ def ar_reconstruction(data: np.ndarray, mask: np.ndarray, lags: int = 30) -> np.
     if in_gap:
         gap_ends.append(len(mask) - 1)
 
-    for startpos, endpos in zip(gap_starts, gap_ends):
+    for startpos, endpos in zip(gap_starts, gap_ends, strict=True):
         # Prepare data for the forward and backward AR models
         known_data_before = dy[:startpos]
         known_data_after = dy[endpos + 1 :]
